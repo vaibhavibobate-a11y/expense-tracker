@@ -1,0 +1,77 @@
+{% extends "index.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+  <h2 class="mb-4">Analytics Dashboard</h2>
+
+  <div class="row g-3 mb-4">
+    {% for label, value, color in [
+        ('Total Products', stats.products, 'primary'),
+        ('Units in Stock', stats.units, 'success'),
+        ('Inventory Value', '₹{:,.2f}'.format(stats.value), 'info'),
+        ('Average Price', '₹{:,.2f}'.format(stats.average), 'secondary'),
+        ('Low Stock', stats.low, 'warning'),
+        ('Out of Stock', stats.out, 'danger')] %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="card border-0 border-start border-4 border-{{ color }} shadow-sm h-100">
+          <div class="card-body">
+            <div class="text-muted">{{ label }}</div>
+            <div class="fs-3 fw-bold">{{ value }}</div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Inventory value by category</div>
+    <div class="card-body">
+      {% for c in categories %}
+        {% set percent = (c.value / stats.value * 100) if stats.value else 0 %}
+        <div class="d-flex justify-content-between flex-wrap">
+          <span>{{ c.category }} ({{ c['items'] }} products, {{ c.units }} units)</span>
+          <span>₹{{ "{:,.2f}".format(c.value) }} ({{ "%.1f"|format(percent) }}%)</span>
+        </div>
+        <div class="progress mb-3">
+          <div class="progress-bar" style="width: {{ percent }}%"></div>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">No data available.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">Top 5 products by stock value</div>
+        <ul class="list-group list-group-flush">
+          {% for p in top %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ p.name }}</span><strong>₹{{ "{:,.2f}".format(p.value) }}</strong>
+            </li>
+          {% else %}
+            <li class="list-group-item text-muted">No products.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white fw-semibold">Stock alerts</div>
+        <ul class="list-group list-group-flush">
+          {% for p in alerts %}
+            <li class="list-group-item d-flex justify-content-between">
+              <span>{{ p.name }}</span>
+              <span class="badge text-bg-{{ 'danger' if p.quantity == 0 else 'warning' }}">
+                {{ p.quantity }} left
+              </span>
+            </li>
+          {% else %}
+            <li class="list-group-item text-muted">All products are well stocked.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+{% endblock %}

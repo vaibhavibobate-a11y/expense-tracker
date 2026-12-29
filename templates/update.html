@@ -1,0 +1,49 @@
+{% extends "index.html" %}
+{% block title %}Edit Product{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow">
+        <div class="card-header bg-warning">
+          <h4 class="mb-0">Edit Product</h4>
+        </div>
+        <div class="card-body p-4">
+          <form method="post" class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Name</label>
+              <input name="name" class="form-control" value="{{ form.name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Category</label>
+              <input name="category" class="form-control" list="categories"
+                     value="{{ form.category }}" required>
+              <datalist id="categories">
+                {% for c in categories %}<option value="{{ c }}">{% endfor %}
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Price (₹)</label>
+              <input type="number" name="price" min="0" step="0.01" class="form-control"
+                     value="{{ form.price }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Quantity</label>
+              <input type="number" name="quantity" min="0" max="1000000" class="form-control"
+                     value="{{ form.quantity }}" required>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" rows="3"
+                        class="form-control">{{ form.description or "" }}</textarea>
+            </div>
+            <div class="col-12">
+              <button type="submit" class="btn btn-warning">Update Product</button>
+              <a href="{{ url_for('read', **state) }}" class="btn btn-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
